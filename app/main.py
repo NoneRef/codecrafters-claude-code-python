@@ -59,8 +59,9 @@ def main():
         with open(args["file_path"], "r") as file:
             content = file.read()
             print(content)
-    except Exception as e:
-        print("Error ", e)
+    except Exception:
+        # print("Error ", e)
+        pass
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
