@@ -71,9 +71,12 @@ def main():
     messages = [{"role": "user", "content": args.p}]
     call_api = True
     message_content = None
+    count = 1
     while call_api:
+        count += 1
         chat = call_chatapi(client, messages)
         print(chat)
+        print(messages)
         if not chat.choices or len(chat.choices) == 0:
             # raise RuntimeError("no choices in response")
             call_api = False
@@ -101,24 +104,14 @@ def main():
             call_api = False
             pass
 
-    print(message_content)
+        if count == 5:
+            call_api = False
 
-    try:
-        tool_call = chat.choices[0].message.tool_calls[0]
-        # function_name = tool_call.function.name
-        args = json.loads(tool_call.function.arguments)
-        with open(args["file_path"], "r") as file:
-            content = file.read()
-            print(content)
-    except Exception:
-        # print("Error ", e)
-        pass
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # Uncomment the following line to pass the first stage
-    if chat.choices[0].message.content:
-        print(chat.choices[0].message.content)
+    print(message_content)
 
 
 if __name__ == "__main__":
