@@ -75,8 +75,8 @@ def main():
     while call_api:
         count += 1
         chat = call_chatapi(client, messages)
-        print(chat)
-        print(messages)
+        # print(messages)
+        # print(chat)
         if not chat.choices or len(chat.choices) == 0:
             # raise RuntimeError("no choices in response")
             call_api = False
@@ -104,7 +104,7 @@ def main():
             call_api = False
             pass
 
-        if count == 5:
+        if is_debug and count == 5:
             call_api = False
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
