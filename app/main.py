@@ -45,9 +45,10 @@ def execute_read(tool_call, is_debug=False):
     exceute read tool for reading file
     """
     try:
-        args = json.loads(tool_call.function.arguments)
-        with open(args["file_path"], "r") as file:
-            return file.read()
+        if tool_call.function.name == "Read":
+            args = json.loads(tool_call.function.arguments)
+            with open(args["file_path"], "r") as file:
+                return file.read()
     except Exception as e:
         if is_debug:
             print("[execute_read] - Error ", e)
@@ -81,13 +82,26 @@ def main():
             # raise RuntimeError("no choices in response")
             call_api = False
         message_content = chat.choices[0].message.content
-        messages.append(
-            {"role": chat.choices[0].message.role, "content": message_content}
-        )
+        agent_msg = {"role": chat.choices[0].message.role, "content": message_content}
         try:
             tool_calls = chat.choices[0].message.tool_calls
             if not tool_calls:
                 call_api = False
+            for tool_call in tool_calls:
+                if "tool_calls" not in agent_msg:
+                    agent_msg["tool_calls"] = []
+                agent_msg["tool_calls"].append(
+                    {
+                        "id": tool_call.id,
+                        "type": tool_call.type,
+                        "function": {
+                            "name": tool_call.function.name,
+                            "arguments": tool_call.function.arguments,
+                        },
+                    }
+                )
+            messages.append(agent_msg)
+
             for tool_call in tool_calls:
                 result = execute_read(tool_call)
                 if result:
