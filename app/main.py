@@ -76,8 +76,9 @@ def main():
     while call_api:
         count += 1
         chat = call_chatapi(client, messages)
-        print(messages)
-        # print(chat)
+        if is_debug:
+            print(messages)
+            # print(chat)
         if not chat.choices or len(chat.choices) == 0:
             # raise RuntimeError("no choices in response")
             call_api = False
