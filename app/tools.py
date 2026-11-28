@@ -1,7 +1,10 @@
 import json
+import subprocess
 
 FUNCTION_FILE_READ_NAME = "Read"
 FUNCTION_FILE_WRITE_NAME = "Write"
+FUNCTION_BASH_NAME = "Bash"
+
 FUNCTION_FILE_READ = {
     "type": "function",
     "function": {
@@ -42,6 +45,21 @@ FUNCTION_FILE_WRITE = {
     },
 }
 
+FUNCTION_BASH = {
+    "type": "function",
+    "function": {
+        "name": FUNCTION_BASH_NAME,
+        "description": "Execute a shell command",
+        "parameters": {
+            "type": "object",
+            "required": ["command"],
+            "properties": {
+                "command": {"type": "string", "description": "The command to execute"}
+            },
+        },
+    },
+}
+
 
 def execute_read(tool_call, is_debug=False):
     """
@@ -74,6 +92,30 @@ def execute_write(tool_call, is_debug=False):
         return
 
 
+def execute_bash(tool_call, is_debug=False):
+    """
+    exceute bash tool for excecuting bash command
+    """
+    try:
+        if tool_call.function.name == FUNCTION_BASH_NAME:
+            args = json.loads(tool_call.function.arguments)
+            proc = subprocess.run(
+                ["bash", "-c", args["command"]],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            return {
+                "returncode": proc.returncode,
+                "stdout": proc.stdout,
+                "stderr": proc.stderr,
+            }
+    except Exception as e:
+        if is_debug:
+            print("[execute_bash] - Error ", e)
+        return
+
+
 def execute_tool(tool_call, is_debug=False):
     """
     exceute read tool for reading file
@@ -83,6 +125,8 @@ def execute_tool(tool_call, is_debug=False):
             return execute_read(tool_call, is_debug)
         elif tool_call.function.name == FUNCTION_FILE_WRITE_NAME:
             return execute_write(tool_call, is_debug)
+        elif tool_call.function.name == FUNCTION_BASH_NAME:
+            return execute_bash(tool_call, is_debug)
     except Exception as e:
         if is_debug:
             print("[execute_tool] - Error ", e)

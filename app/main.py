@@ -4,7 +4,12 @@ import sys
 
 from openai import OpenAI
 
-from app.tools import FUNCTION_FILE_READ, FUNCTION_FILE_WRITE, execute_tool
+from app.tools import (
+    FUNCTION_FILE_READ,
+    FUNCTION_FILE_WRITE,
+    execute_tool,
+    FUNCTION_BASH,
+)
 
 # CodeCrafters sets OPENROUTER_API_KEY and OPENROUTER_BASE_URL when it runs your tests.
 # To run your program locally, set OPENROUTER_API_KEY to your own OpenRouter key.
@@ -19,7 +24,7 @@ def call_chatapi(client, messages):
     return client.chat.completions.create(
         model=MODEL,
         messages=messages,
-        tools=[FUNCTION_FILE_READ, FUNCTION_FILE_WRITE],
+        tools=[FUNCTION_FILE_READ, FUNCTION_FILE_WRITE, FUNCTION_BASH],
     )
 
 
