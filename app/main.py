@@ -1,9 +1,10 @@
 import argparse
 import os
 import sys
-import json
 
 from openai import OpenAI
+
+from app.tools import FUNCTION_FILE_READ, FUNCTION_FILE_WRITE, execute_tool
 
 # CodeCrafters sets OPENROUTER_API_KEY and OPENROUTER_BASE_URL when it runs your tests.
 # To run your program locally, set OPENROUTER_API_KEY to your own OpenRouter key.
@@ -18,41 +19,8 @@ def call_chatapi(client, messages):
     return client.chat.completions.create(
         model=MODEL,
         messages=messages,
-        tools=[
-            {
-                "type": "function",
-                "function": {
-                    "name": "Read",
-                    "description": "Read and return the contents of a file",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "file_path": {
-                                "type": "string",
-                                "description": "The path to the file to read",
-                            }
-                        },
-                        "required": ["file_path"],
-                    },
-                },
-            }
-        ],
+        tools=[FUNCTION_FILE_READ, FUNCTION_FILE_WRITE],
     )
-
-
-def execute_read(tool_call, is_debug=False):
-    """
-    exceute read tool for reading file
-    """
-    try:
-        if tool_call.function.name == "Read":
-            args = json.loads(tool_call.function.arguments)
-            with open(args["file_path"], "r") as file:
-                return file.read()
-    except Exception as e:
-        if is_debug:
-            print("[execute_read] - Error ", e)
-        return
 
 
 def main():
@@ -79,18 +47,21 @@ def main():
         if is_debug:
             print(messages)
             # print(chat)
+
         if not chat.choices or len(chat.choices) == 0:
             # raise RuntimeError("no choices in response")
             call_api = False
+            break
+
         message_content = chat.choices[0].message.content
         agent_msg = {"role": chat.choices[0].message.role, "content": message_content}
         try:
             tool_calls = chat.choices[0].message.tool_calls
             if not tool_calls:
                 call_api = False
+            else:
+                agent_msg["tool_calls"] = []
             for tool_call in tool_calls:
-                if "tool_calls" not in agent_msg:
-                    agent_msg["tool_calls"] = []
                 agent_msg["tool_calls"].append(
                     {
                         "id": tool_call.id,
@@ -104,7 +75,7 @@ def main():
             messages.append(agent_msg)
 
             for tool_call in tool_calls:
-                result = execute_read(tool_call)
+                result = execute_tool(tool_call, is_debug)
                 if result:
                     messages.append(
                         {

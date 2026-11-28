@@ -1,0 +1,88 @@
+import json
+
+FUNCTION_FILE_READ_NAME = "Read"
+FUNCTION_FILE_WRITE_NAME = "Write"
+FUNCTION_FILE_READ = {
+    "type": "function",
+    "function": {
+        "name": FUNCTION_FILE_READ_NAME,
+        "description": "Read and return the contents of a file",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path to the file to read",
+                }
+            },
+            "required": ["file_path"],
+        },
+    },
+}
+
+FUNCTION_FILE_WRITE = {
+    "type": "function",
+    "function": {
+        "name": FUNCTION_FILE_WRITE_NAME,
+        "description": "Write content to a file",
+        "parameters": {
+            "type": "object",
+            "required": ["file_path", "content"],
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path of the file to write to",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The content to write to the file",
+                },
+            },
+        },
+    },
+}
+
+
+def execute_read(tool_call, is_debug=False):
+    """
+    exceute read tool for reading file
+    """
+    try:
+        if tool_call.function.name == FUNCTION_FILE_READ_NAME:
+            args = json.loads(tool_call.function.arguments)
+            with open(args["file_path"], "r") as file:
+                return file.read()
+    except Exception as e:
+        if is_debug:
+            print("[execute_read] - Error ", e)
+        return
+
+
+def execute_write(tool_call, is_debug=False):
+    """
+    exceute write tool for writing file
+    """
+    try:
+        if tool_call.function.name == FUNCTION_FILE_WRITE_NAME:
+            args = json.loads(tool_call.function.arguments)
+            with open(args["file_path"], "w") as file:
+                file.write(args["content"])
+    except Exception as e:
+        if is_debug:
+            print("[execute_write] - Error ", e)
+        return
+
+
+def execute_tool(tool_call, is_debug=False):
+    """
+    exceute read tool for reading file
+    """
+    try:
+        if tool_call.function.name == FUNCTION_FILE_READ_NAME:
+            return execute_read(tool_call, is_debug)
+        elif tool_call.function.name == FUNCTION_FILE_WRITE_NAME:
+            return execute_write(tool_call, is_debug)
+    except Exception as e:
+        if is_debug:
+            print("[execute_tool] - Error ", e)
+        return
