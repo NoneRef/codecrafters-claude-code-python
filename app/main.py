@@ -16,8 +16,7 @@ MODEL = os.getenv("OPENROUTER_MODEL", default="anthropic/claude-haiku-4.5")
 
 
 def call_chatapi(client, messages):
-    print("FUNCTION_FILE_WRITE = ", FUNCTION_FILE_WRITE)
-    print("FUNCTION_FILE_READ = ", FUNCTION_FILE_READ)
+    print("messages = ", messages)
     return client.chat.completions.create(
         model=MODEL,
         messages=messages,
