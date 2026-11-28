@@ -99,17 +99,32 @@ def execute_bash(tool_call, is_debug=False):
     try:
         if tool_call.function.name == FUNCTION_BASH_NAME:
             args = json.loads(tool_call.function.arguments)
-            proc = subprocess.run(
-                ["bash", "-c", args["command"]],
-                capture_output=True,
-                text=True,
-                timeout=30,
-            )
-            return {
-                "returncode": proc.returncode,
-                "stdout": proc.stdout,
-                "stderr": proc.stderr,
-            }
+            try:
+                timeout = 30
+                command = args["command"]
+                proc = subprocess.run(
+                    ["bash", "-c", command],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                )
+            except subprocess.TimeoutExpired:
+                return f"Command timed out after {timeout}s: {command}"
+            except OSError as exc:
+                return f"Failed to execute command: {exc}"
+
+            output = proc.stdout
+            if proc.stderr:
+                output = (
+                    f"{output}\n{proc.stderr}".strip()
+                    if output
+                    else proc.stderr.strip()
+                )
+
+            if proc.returncode != 0:
+                return output or f"Command exited with code {proc.returncode}"
+            return output or "(no output)"
+
     except Exception as e:
         if is_debug:
             print("[execute_bash] - Error ", e)

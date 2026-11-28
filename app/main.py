@@ -20,7 +20,9 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 MODEL = os.getenv("OPENROUTER_MODEL", default="anthropic/claude-haiku-4.5")
 
 
-def call_chatapi(client, messages):
+def call_chatapi(client, messages, is_debug=False):
+    if is_debug:
+        print("messages = ", messages)
     return client.chat.completions.create(
         model=MODEL,
         messages=messages,
@@ -48,11 +50,7 @@ def main():
     count = 1
     while call_api:
         count += 1
-        chat = call_chatapi(client, messages)
-        if is_debug:
-            print(messages)
-            # print(chat)
-
+        chat = call_chatapi(client, messages, is_debug)
         if not chat.choices or len(chat.choices) == 0:
             # raise RuntimeError("no choices in response")
             call_api = False
