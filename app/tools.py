@@ -67,6 +67,7 @@ def execute_write(tool_call, is_debug=False):
             args = json.loads(tool_call.function.arguments)
             with open(args["file_path"], "w") as file:
                 file.write(args["content"])
+                return f"file {args['file_path']} written"
     except Exception as e:
         if is_debug:
             print("[execute_write] - Error ", e)
