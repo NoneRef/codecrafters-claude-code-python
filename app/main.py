@@ -44,7 +44,13 @@ def main():
     is_debug = args.d
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-    messages = [{"role": "user", "content": args.p}]
+    messages = [
+        {
+            "role": "system",
+            "content": "You have access to the following skills:\n\n- apple: ...",
+        },
+        {"role": "user", "content": args.p},
+    ]
     call_api = True
     message_content = None
     count = 1
