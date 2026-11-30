@@ -87,8 +87,23 @@ def find_all_skills(base_dir: str | Path = ".") -> str:
     if not skills_dir.is_dir():
         return ""
 
-    names = [p.parent.name for p in sorted(skills_dir.glob("*/SKILL.md"))]
-    return ", ".join(names)
+    entries: list[str] = []
+    for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+        skill_name = skill_md.parent.name
+        content = skill_md.read_text(encoding="utf-8")
+        description = ""
+
+        if content.startswith("---"):
+            parts = content.split("---", 2)
+            if len(parts) == 3:
+                for line in parts[1].strip().splitlines():
+                    if line.startswith("description:"):
+                        description = line.split(":", 1)[1].strip()
+                        break
+
+        entries.append(f"- {skill_name}: {description}")
+
+    return "\n".join(entries)
 
 
 def main():
