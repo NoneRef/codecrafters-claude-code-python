@@ -75,7 +75,7 @@ def load_skill(user_input: str) -> dict[str, str] | str:
         if ":" in line:
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip()
-
+    print("here we will subsutitue arguments")
     return {
         "name": meta.get("name", skill_name),
         "description": meta.get("description", ""),
@@ -111,6 +111,7 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     args = parse_args()
+    print("args = ", args)
     is_debug = args.d
 
     client = get_openai_client()
