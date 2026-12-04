@@ -1,7 +1,6 @@
 import argparse
 import os
 import sys
-from pathlib import Path
 import traceback
 
 from openai import OpenAI
@@ -13,6 +12,11 @@ from app.tools import (
     FUNCTION_BASH,
 )
 
+from app.skills import (
+    find_all_skills,
+    load_skill,
+)
+
 # CodeCrafters sets OPENROUTER_API_KEY and OPENROUTER_BASE_URL when it runs your tests.
 # To run your program locally, set OPENROUTER_API_KEY to your own OpenRouter key.
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -20,8 +24,6 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 
 # CodeCrafters sets OPENROUTER_MODEL to anthropic/claude-haiku-4.5 when it runs your tests. Locally, you can set it to any model.
 MODEL = os.getenv("OPENROUTER_MODEL", default="anthropic/claude-haiku-4.5")
-
-AGENT_NAME = ".claude"
 
 
 def call_chatapi(client, messages, is_debug=False):
@@ -56,54 +58,6 @@ def convert_user_prompt(user_input: str) -> str:
 
     _, prompt = load_skill(text)
     return prompt
-
-
-def load_skill(user_input: str) -> dict[str, str] | str:
-    text = user_input.strip()
-    if not text.startswith("/"):
-        return {}, user_input
-
-    skill_name = text[1:].split(maxsplit=1)[0]
-    skill_path = Path(f"{AGENT_NAME}/skills/{skill_name}/SKILL.md")
-    if not skill_path.is_file():
-        return {}, user_input
-
-    _, metadata, body = skill_path.read_text(encoding="utf-8").split("---", 2)
-
-    meta = {}
-    for line in metadata.strip().splitlines():
-        if ":" in line:
-            k, v = line.split(":", 1)
-            meta[k.strip()] = v.strip()
-    print("here we will subsutitue arguments")
-    return {
-        "name": meta.get("name", skill_name),
-        "description": meta.get("description", ""),
-    }, body.strip() if body else user_input
-
-
-def find_all_skills(base_dir: str | Path = ".") -> str:
-    skills_dir = Path(base_dir) / AGENT_NAME / "skills"
-    if not skills_dir.is_dir():
-        return ""
-
-    entries: list[str] = []
-    for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
-        skill_name = skill_md.parent.name
-        content = skill_md.read_text(encoding="utf-8")
-        description = ""
-
-        if content.startswith("---"):
-            parts = content.split("---", 2)
-            if len(parts) == 3:
-                for line in parts[1].strip().splitlines():
-                    if line.startswith("description:"):
-                        description = line.split(":", 1)[1].strip()
-                        break
-
-        entries.append(f"- {skill_name}: {description}")
-
-    return "\n".join(entries)
 
 
 def main():
@@ -178,6 +132,7 @@ def main():
             call_api = False
 
     # Uncomment the following line to pass the first stage
+    print("Printing message_content now")
     print(message_content)
 
 
