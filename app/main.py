@@ -65,7 +65,6 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     args = parse_args()
-    print("args = ", args)
     is_debug = args.d
 
     client = get_openai_client()
@@ -132,7 +131,6 @@ def main():
             call_api = False
 
     # Uncomment the following line to pass the first stage
-    print("Printing message_content now")
     print(message_content)
 
 
