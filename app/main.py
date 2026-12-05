@@ -10,6 +10,7 @@ from app.tools import (
     FUNCTION_FILE_WRITE,
     execute_tool,
     FUNCTION_BASH,
+    FUNCTION_SKILL,
 )
 
 from app.skills import (
@@ -32,7 +33,7 @@ def call_chatapi(client, messages, is_debug=False):
     return client.chat.completions.create(
         model=MODEL,
         messages=messages,
-        tools=[FUNCTION_FILE_READ, FUNCTION_FILE_WRITE, FUNCTION_BASH],
+        tools=[FUNCTION_FILE_READ, FUNCTION_FILE_WRITE, FUNCTION_BASH, FUNCTION_SKILL],
     )
 
 
@@ -65,7 +66,7 @@ def main():
     messages = [
         {
             "role": "system",
-            "content": f"You have access to the following skills:\n\n- {all_skills}",
+            "content": f"You have access to the following skills:\n\n- {all_skills} \n\nIf a skill matches the user's request, call the Skill tool with its name and follow the instructions it returns.",
         },
     ]
     for user_prompt in user_prompts:
