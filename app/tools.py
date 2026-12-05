@@ -1,9 +1,12 @@
 import json
 import subprocess
 
+from app.skills import load_skill_by_name_and_args
+
 FUNCTION_FILE_READ_NAME = "Read"
 FUNCTION_FILE_WRITE_NAME = "Write"
 FUNCTION_BASH_NAME = "Bash"
+FUNCTION_SKILL_NAME = "Skill"
 
 FUNCTION_FILE_READ = {
     "type": "function",
@@ -63,7 +66,7 @@ FUNCTION_BASH = {
 FUNCTION_SKILL = {
     "type": "function",
     "function": {
-        "name": "Skill",
+        "name": FUNCTION_SKILL_NAME,
         "description": "Load a skill's instructions into the conversation",
         "parameters": {
             "type": "object",
@@ -153,6 +156,25 @@ def execute_bash(tool_call, is_debug=False):
         return
 
 
+def execute_skill(tool_call, is_debug=False):
+    """
+    exceute skill tool
+    """
+    try:
+        if tool_call.function.name == FUNCTION_SKILL_NAME:
+            args = json.loads(tool_call.function.arguments)
+            meta, body = load_skill_by_name_and_args(
+                name=args["name"], args=args.get("args")
+            )
+            if not meta:
+                return f"Skill '{args['name']}' not found."
+            return body
+    except Exception as e:
+        if is_debug:
+            print("[execute_write] - Error ", e)
+        return
+
+
 def execute_tool(tool_call, is_debug=False):
     """
     exceute read tool for reading file
@@ -164,6 +186,8 @@ def execute_tool(tool_call, is_debug=False):
             return execute_write(tool_call, is_debug)
         elif tool_call.function.name == FUNCTION_BASH_NAME:
             return execute_bash(tool_call, is_debug)
+        elif tool_call.function.name == FUNCTION_SKILL_NAME:
+            return execute_skill(tool_call, is_debug)
     except Exception as e:
         if is_debug:
             print("[execute_tool] - Error ", e)

@@ -101,6 +101,30 @@ def load_skill(user_input: str) -> tuple[dict[str, str], str]:
     return meta, skill_body
 
 
+def load_skill_by_name_and_args(
+    name: str, args: str | None = None
+) -> tuple[dict[str, str], str]:
+    """Load a skill by explicit name and optional raw argument string."""
+    skill_name = name.strip().lstrip("/")
+    loaded = _read_skill_definition(skill_name)
+    if loaded is None:
+        return {}, args or ""
+
+    meta, raw_body = loaded
+    raw_args = (args or "").strip()
+    skill_body = raw_body if raw_body else ""
+
+    if raw_args:
+        parsed_args = ParsedSkillArgs(
+            skill=skill_name,
+            raw_args=raw_args,
+            tokens=raw_args.split(),
+        )
+        skill_body = enhance_user_input(skill_body, parsed_args)
+
+    return meta, skill_body
+
+
 def find_all_available_skills(base_dir: str | Path = ".") -> str:
     skills_dir = Path(base_dir) / AGENT_NAME / "skills"
     if not skills_dir.is_dir():
