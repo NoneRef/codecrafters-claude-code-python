@@ -91,29 +91,30 @@ def main():
                 call_api = False
             else:
                 agent_msg["tool_calls"] = []
-            for tool_call in tool_calls:
-                agent_msg["tool_calls"].append(
-                    {
-                        "id": tool_call.id,
-                        "type": tool_call.type,
-                        "function": {
-                            "name": tool_call.function.name,
-                            "arguments": tool_call.function.arguments,
-                        },
-                    }
-                )
-            messages.append(agent_msg)
 
-            for tool_call in tool_calls:
-                result = execute_tool(tool_call, is_debug)
-                if result:
-                    messages.append(
+                for tool_call in tool_calls:
+                    agent_msg["tool_calls"].append(
                         {
-                            "role": "tool",
-                            "tool_call_id": tool_call.id,
-                            "content": result,
+                            "id": tool_call.id,
+                            "type": tool_call.type,
+                            "function": {
+                                "name": tool_call.function.name,
+                                "arguments": tool_call.function.arguments,
+                            },
                         }
                     )
+            messages.append(agent_msg)
+            if tool_calls:
+                for tool_call in tool_calls:
+                    result = execute_tool(tool_call, is_debug)
+                    if result:
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": tool_call.id,
+                                "content": result,
+                            }
+                        )
         except Exception as e:
             if is_debug:
                 print("200 -> Error ", e)
