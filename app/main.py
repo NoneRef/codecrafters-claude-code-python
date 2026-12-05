@@ -13,8 +13,8 @@ from app.tools import (
 )
 
 from app.skills import (
-    find_all_skills,
-    load_skill,
+    process_user_prompt,
+    find_all_available_skills,
 )
 
 # CodeCrafters sets OPENROUTER_API_KEY and OPENROUTER_BASE_URL when it runs your tests.
@@ -51,15 +51,6 @@ def get_openai_client():
     return OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
 
-def convert_user_prompt(user_input: str) -> str:
-    text = user_input.strip()
-    if not text.startswith("/"):
-        return user_input
-
-    _, prompt = load_skill(text)
-    return prompt
-
-
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
@@ -69,15 +60,17 @@ def main():
 
     client = get_openai_client()
 
-    all_skills = find_all_skills()
-    user_prompt = convert_user_prompt(args.p)
+    all_skills = find_all_available_skills()
+    user_prompts = process_user_prompt(args.p)
     messages = [
         {
             "role": "system",
             "content": f"You have access to the following skills:\n\n- {all_skills}",
         },
-        {"role": "user", "content": user_prompt},
     ]
+    for user_prompt in user_prompts:
+        messages.append({"role": "user", "content": user_prompt})
+
     call_api = True
     message_content = None
     count = 1
